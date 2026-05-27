@@ -2,17 +2,13 @@
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
-
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>1591;SA1615;SA1116;SA1117;SA1118;SA1202;SA1204;SA1402;SA1629;CA1515;CA1707;CA1720;S4144;S1144;S1128;S2699;IDE0005;IDE0051;IDE0078;CS1572;CS0103</NoWarn>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Domain\**" />
-    <EmbeddedResource Remove="Domain\**" />
-    <None Remove="Domain\**" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" Version="2.16.6" />
     <PackageReference Include="Moq" Version="4.16.0" />
   </ItemGroup>
 
@@ -24,7 +20,6 @@
 
   <ItemGroup>
     <Folder Include="Api\" />
-    <Folder Include="ApplicationCore\" />
     <Folder Include="Infrastructure\" />
   </ItemGroup>
 

@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using GtMotive.Estimate.Microservice.Domain.Interfaces;
 using GtMotive.Estimate.Microservice.Infrastructure.Interfaces;
 using GtMotive.Estimate.Microservice.Infrastructure.Logging;
+using GtMotive.Estimate.Microservice.Infrastructure.Repositories;
 using GtMotive.Estimate.Microservice.Infrastructure.Telemetry;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,6 +28,9 @@ namespace GtMotive.Estimate.Microservice.Infrastructure
             {
                 services.AddScoped<ITelemetry, NoOpTelemetry>();
             }
+
+            services.AddSingleton<IVehicleRepository, InMemoryVehicleRepository>();
+            services.AddSingleton<IRentalRepository, InMemoryRentalRepository>();
 
             return new InfrastructureBuilder(services);
         }

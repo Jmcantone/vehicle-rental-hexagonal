@@ -1,25 +1,63 @@
 ﻿using System;
-using System.IO;
+using System.Reflection;
+using Acheve.AspNetCore.TestHost.Security;
+using Acheve.TestHost;
+using GtMotive.Estimate.Microservice.Api;
+using GtMotive.Estimate.Microservice.Infrastructure;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 [assembly: CLSCompliant(false)]
 
 namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
 {
-    internal sealed class GenericInfrastructureTestServerFixture : IDisposable
+    public sealed class GenericInfrastructureTestServerFixture : IDisposable
     {
+        private readonly IHost _host;
+
         public GenericInfrastructureTestServerFixture()
         {
-            var hostBuilder = new WebHostBuilder()
-                .UseContentRoot(Directory.GetCurrentDirectory())
-                .UseEnvironment("IntegrationTest")
-                .UseDefaultServiceProvider(options => { options.ValidateScopes = true; })
-                .ConfigureAppConfiguration((context, builder) => { builder.AddEnvironmentVariables(); })
-                .UseStartup<Startup>();
+            _host = new HostBuilder()
+                .ConfigureWebHost(webHostBuilder =>
+                {
+                    webHostBuilder.UseTestServer();
+                    webHostBuilder.UseEnvironment("IntegrationTest");
+                    webHostBuilder.UseDefaultServiceProvider(options => { options.ValidateScopes = true; });
 
-            Server = new TestServer(hostBuilder);
+                    webHostBuilder.ConfigureServices(services =>
+                    {
+                        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GenericInfrastructureTestServerFixture).GetTypeInfo().Assembly));
+
+                        services.AddAuthentication(TestServerDefaults.AuthenticationScheme)
+                            .AddTestServer();
+
+                        services.AddControllers(ApiConfiguration.ConfigureControllers)
+                            .AddJsonOptions(options =>
+                            {
+                                options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+                            })
+                            .WithApiControllers();
+
+                        services.AddBaseInfrastructure(true);
+                    });
+
+                    webHostBuilder.Configure(app =>
+                    {
+                        app.UseRouting();
+                        app.UseAuthentication();
+                        app.UseAuthorization();
+                        app.UseEndpoints(endpoints =>
+                        {
+                            endpoints.MapControllers();
+                        });
+                    });
+                })
+                .Start();
+
+            Server = _host.GetTestServer();
         }
 
         public TestServer Server { get; }
@@ -27,7 +65,7 @@ namespace GtMotive.Estimate.Microservice.InfrastructureTests.Infrastructure
         /// <inheritdoc />
         public void Dispose()
         {
-            Server?.Dispose();
+            _host?.Dispose();
         }
     }
 }
