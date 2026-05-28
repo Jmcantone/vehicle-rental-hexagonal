@@ -12,7 +12,7 @@ using Xunit;
 
 namespace GtMotive.Estimate.Microservice.FunctionalTests.Infrastructure
 {
-    internal sealed class CompositionRootTestFixture : IDisposable, IAsyncLifetime
+    public sealed class CompositionRootTestFixture : IDisposable, IAsyncLifetime
     {
         private readonly ServiceProvider _serviceProvider;
 
@@ -82,6 +82,19 @@ namespace GtMotive.Estimate.Microservice.FunctionalTests.Infrastructure
             }
 
             await handlerAction.Invoke(handler);
+        }
+
+        /// <summary>
+        /// Creates a new scope and provides it to the action for resolving services.
+        /// </summary>
+        /// <param name="scopeAction">The action to execute within the scope.</param>
+        /// <returns>A <see cref="Task"/> representing the operation.</returns>
+        public async Task UsingScope(Func<IServiceScope, Task> scopeAction)
+        {
+            ArgumentNullException.ThrowIfNull(scopeAction);
+
+            using var scope = _serviceProvider.CreateScope();
+            await scopeAction.Invoke(scope);
         }
 
         public void Dispose()
